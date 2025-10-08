@@ -1,9 +1,0 @@
-*.log
-*.bak
-*.key
-.venv*
-__pycache__
-.DS_Store
-data/ # Exclude data directory
-*.dylib # Exclude dynamic libraries
-*.parquet # Exclude parquet files
