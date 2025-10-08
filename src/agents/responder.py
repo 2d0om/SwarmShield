@@ -19,8 +19,6 @@ import asyncio
 from typing import Dict, List, Tuple, Optional, Any
 from datetime import datetime
 from pathlib import Path
-from src.mcp_integration import MCPIntegration
-from src import config
 
 import numpy as np
 import pandas as pd
@@ -126,9 +124,10 @@ class ResponderAgent:
     
     def __init__(self):
         """Initialize the Responder Agent."""
-        self.data_path = config.PROCESSED_DATA_PATH
-        self.alerts_path = config.ALERTS_PATH
-        self.model_path = config.RESPONDER_MODEL_PATH
+        load_dotenv()
+        self.data_path = Path("data/processed_all.csv")
+        self.alerts_path = Path("output/alerts.json")
+        self.model_path = Path("output/models/responder_model.pkl")
 
         self.mcp_client = MCPActionValidatorClient()
         
@@ -157,13 +156,18 @@ class ResponderAgent:
         
         # Initialize LangChain with Gemini (quota-optimized)
         try:
-            self.llm = ChatGoogleGenerativeAI(
-                model="gemini-1.0-pro",
-                google_api_key=config.GEMINI_API_KEY,
-                temperature=0.1,
-                max_output_tokens=256,
-                max_retries=2
-            )
+            gemini_api_key = os.getenv("GEMINI_API_KEY", "")
+            if gemini_api_key and gemini_api_key != "[YOUR_GEMINI_API_KEY]":
+                self.llm = ChatGoogleGenerativeAI(
+                    model="gemini-1.0-pro",
+                    google_api_key=gemini_api_key,
+                    temperature=0.1,
+                    max_output_tokens=256,
+                    max_retries=2
+                )
+            else:
+                logger.warning("Gemini API key not configured, running in offline mode")
+                self.llm = None
         except Exception as e:
             logger.error(f"Failed to initialize Gemini: {e}")
             self.llm = None

@@ -2,10 +2,13 @@ import logging
 import json
 import asyncio
 import os
-from src.agents.detector import DetectorAgent
+from src.agents.detector import DetectorAgent, ConfigManager
 from src.agents.simulator import SimulatorAgent
 from src.agents.responder import ResponderAgent
-from src.config import ALERTS_PATH, LOG_FILE
+
+# Configuration
+ALERTS_PATH = "output/alerts.json"
+LOG_FILE = "detector_agent.log"
 
 # Configure logging
 logging.basicConfig(
@@ -27,7 +30,8 @@ def run_pipeline():
 
     # 1. Detector Agent: Process data and detect anomalies
     logger.info("--- Running Detector Agent ---")
-    detector = DetectorAgent() # Initialize
+    config = ConfigManager()
+    detector = DetectorAgent(config) # Initialize
     detector.train_model() # This processes data and trains the ML model
     anomalies = detector.detect_anomalies()
 

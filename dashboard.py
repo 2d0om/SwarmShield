@@ -5,11 +5,36 @@ import json
 import os
 from streamlit_autorefresh import st_autorefresh
 
-st.set_page_config(layout="wide")
+st.set_page_config(layout="wide", page_title="SwarmShield SIEM")
 
 st_autorefresh(interval=5000, limit=None, key="dashboard_refresh")
 
-st.title("ðŸ›¡ï¸ AI Powered SIEM Dashboard")
+# Header with company branding
+col_logo, col_title = st.columns([1, 4])
+
+with col_logo:
+    st.markdown("""
+        <div style='padding: 10px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                    border-radius: 10px; text-align: center; margin-top: 10px;'>
+            <h2 style='color: white; margin: 0; font-family: "Helvetica Neue", sans-serif; 
+                       font-weight: 700; letter-spacing: 1px;'>SternLuck</h2>
+        </div>
+    """, unsafe_allow_html=True)
+
+with col_title:
+    st.markdown("""
+        <div style='margin-top: 15px;'>
+            <h1 style='margin: 0; color: #1f2937; font-family: "Helvetica Neue", sans-serif;'>
+                AI Powered SIEM Dashboard
+            </h1>
+            <h2 style='margin: 5px 0 0 0; color: #667eea; font-family: "Helvetica Neue", sans-serif; 
+                       font-weight: 600; font-size: 1.8rem;'>
+                SwarmShield
+            </h2>
+        </div>
+    """, unsafe_allow_html=True)
+
+st.markdown("<hr style='margin: 20px 0; border: none; border-top: 2px solid #e5e7eb;'>", unsafe_allow_html=True)
 
 ALERTS_FILE = "output/alerts.json"
 
