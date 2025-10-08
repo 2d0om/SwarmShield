@@ -1,0 +1,30 @@
+Project: Proactive Ransomware and Multi-Vector Threat Mitigation in Cloud SIEM Systems
+Description: A bio-inspired multi-agent AI system for the GITEX Global 2025 AI Startup Challenge (Track 2: AI Powered SIEM Analyst). This zero-cost MVP detects, simulates, and responds to ransomware and multi-vector threats (APTs, DoS, insiders) in AWS cloud environments using Kaggle data (CICIDS2017, Ransomware Detection) and plans for live AWS CloudTrail integration. Tools: Python 3.10, LangChain (with Google Gemini "gemini-1.0-pro"), TensorFlow 2.13.0 (RL), Scikit-learn, MCP, pandas, Streamlit. Goal: 85% accuracy, 75% MTTR reduction, UAE cyber resilience ($5M+ savings).
+
+Agents and Responsibilities:
+1. Detector Agent (src/agents/detector.py):
+   - Role: Ingests and processes raw CSV data from data/raw/ (e.g., CICIDS2017, Ransomware Detection), standardizes columns (timestamp, ip_address, action, file_size, access_count, error_code, is_encrypted), adds stage column (1 for attack keywords like 'encrypt', 0 otherwise), and trains an anomaly detection model (Isolation Forest).
+   - Input: data/raw/*.csv
+   - Output: data/processed_all.csv (processed dataset), anomaly JSON (e.g., {"is_anomaly": true, "score": -0.8, "ip_address": "192.168.1.100"}).
+
+2. Simulator Agent (src/agents/simulator.py):
+   - Role: Takes anomaly data, simulates attack paths using Q-learning RL (TensorFlow/Gymnasium), and generates threat alerts with probabilities and types.
+   - Input: Anomaly JSON from Detector
+   - Output: alerts.json (e.g., {"stages": ["encryption"], "probability": 0.8, "threat_type": "ransomware"}).
+
+3. Responder Agent (src/agents/responder.py):
+   - Role: Prioritizes threats using DecisionTreeClassifier, suggests actions (quarantine/monitor/block/alert), and validates via MCP. Updates alerts with action, priority (HIGH/MEDIUM/LOW), and ip_address.
+   - Input: alerts.json from Simulator
+   - Output: Updated alerts.json (e.g., {"stages": ["encryption"], "probability": 0.8, "threat_type": "ransomware", "action": "quarantine", "priority": "HIGH", "ip_address": "192.168.1.100"}).
+
+4. Dashboard (dashboard.py):
+   - Role: Visualizes real-time alerts and system effectiveness (e.g., anomaly count, risk levels) using Streamlit.
+   - Input: alerts.json
+   - Output: Interactive UI with charts (threat types, detection rates) and log list.
+
+Additional Notes:
+- Use .env for GEMINI_API_KEY.
+- Ensure MCP integration (src/mcp_integration.py) for secure validation.
+- Plan AWS CloudTrail API (boto3) for live traffic (e.g., S3 PutObject logs).
+- Handle errors, log with logging module, and include type hints.
+- Deadline: October 10, 2025; focus on feasibility and UAE impact.

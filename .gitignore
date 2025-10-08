@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.venv_tf/
+data/*.csv
+output/*.json
+*.log

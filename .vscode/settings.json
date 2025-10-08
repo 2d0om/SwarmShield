@@ -1,0 +1,4 @@
+{
+    "python.defaultInterpreterPath": "./.venv_tf/bin/python",
+    "python-envs.pythonProjects": []
+}
