@@ -47,13 +47,13 @@ You will also need a Gemini API key to run the demo with the full capabilities o
 
 ## Running the Demo
 
-To start the SwarmShield application, run the following command in your terminal from the project's root directory:
+To start the SwarmShield dashboard, open your terminal from the project's root directory and run the following command:
 
 ```bash
-python src/app.py
+streamlit run dashboard.py
 ```
 
-This will start the Streamlit dashboard in your web browser.
+This will open the SwarmShield dashboard in a new tab in your web browser.
 
 ## Understanding the Dashboard
 
