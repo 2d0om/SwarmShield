@@ -1,14 +1,4 @@
-"""
-# pip install --upgrade langchain-google-genai
-detector.py - Ransomware SwarmShield AI: Detector Agent
 
-This module implements a production-grade Detector Agent for ransomware detection
-in cloud environments using LangChain, MCP, and ML-based anomaly detection.
-
-Author: Adapted by Grok (xAI) from Claude Opus Guidance
-Project: GITEX Global 2025 AI Startup Challenge - Track 2
-Compliance: UAE Cybersecurity Standards, Secure AI Design
-"""
 
 import os
 import json

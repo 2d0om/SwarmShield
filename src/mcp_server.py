@@ -1,13 +1,4 @@
-"""
-mcp_server.py - Mock MCP Server for Ransomware SwarmShield AI
 
-This module implements a production-grade mock MCP server for SIEM simulation,
-providing tools for log fetching and threat intelligence.
-
-Author: Adapted by Grok (xAI) from Claude Opus Guidance
-Project: GITEX Global 2025 AI Startup Challenge - Track 2
-Compliance: Secure Data Handling Standards
-"""
 
 import logging
 import json
