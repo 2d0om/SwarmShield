@@ -32,7 +32,7 @@ def _novelty(df: pd.DataFrame, keys: list[str], half_life_hours: float = 12.0) -
 def _window_features(df: pd.DataFrame) -> pd.DataFrame:
     n = len(df)
     out = {k: np.zeros(n) for k in ("win_count", "win_apis", "win_errors", "win_bytes", "win_destructive", "win_ips")}
-    t = df["ts"].astype("int64").to_numpy() // 1_000_000_000
+    t = (df["ts"] - df["ts"].iloc[0]).dt.total_seconds().to_numpy()
     api = df["api"].to_numpy()
     ip = df["src_ip"].to_numpy()
     err = (df["error"] != "").to_numpy()
