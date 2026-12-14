@@ -1,4 +1,4 @@
-"""MCP server: lets an LLM client (Claude Desktop, an IDE, another agent) work the incident queue.
+"""MCP server: lets an LLM client (a desktop assistant, an IDE, another agent) work the incident queue.
 
     python -m swarmshield mcp
 """

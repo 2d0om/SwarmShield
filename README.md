@@ -103,7 +103,7 @@ Takeaways:
 
 * **Fusion helps.** No single detector catches every campaign before its objective. The Fisher
   combination catches 100% of campaigns, 97.5% of them before encryption, exfiltration or
-  persistence, and halves the median time to detect compared with Isolation Forest alone.
+  persistence, and cuts the median time to detect from 35 to 20 minutes compared with Isolation Forest alone.
 * **Incident context matters.** The kill-chain posterior alone already ranks incidents well, but
   adding incident evidence lifts queue precision from about 80% to about 92%. Analysts see far
   fewer false incidents for a small loss in recall.
@@ -138,7 +138,7 @@ the dashboard). The model defaults to `gemini-2.5-flash` and can be changed with
 
 ### MCP tools
 
-`python -m swarmshield mcp` exposes the incident queue to any MCP client (Claude Desktop, IDEs, other
+`python -m swarmshield mcp` exposes the incident queue to any MCP client (desktop assistants, IDEs, other
 agents) through these tools: `list_incidents`, `get_incident`, `query_events`, `decide_action` (records an
 approval or rejection, the same as the dashboard) and `run_simulation`.
 
