@@ -43,7 +43,7 @@ logger = logging.getLogger(__name__)
 
 # Load environment variables
 load_dotenv()
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "AIzaSyBEQDca8Jq6ouYp2mQAaRSythqakTjKw0k")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 
 # TODO: Integrate boto3 for AWS CloudTrail live log ingestion
 # import boto3
