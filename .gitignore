@@ -1,47 +1,14 @@
 __pycache__/
-.venv/
-.venv_tf/
-data/*.csv
-data/*.parquet
-output/*.json
-*.log
-service-account-key.json
-# --- Python ---
-__pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-*.egg-info/
-*.egg
-*.log
-
-# --- Virtual Environments ---
-.venv/
-.venv_fest/
-.venv_tf/
-.venv_tf_pytorch/
-env/
+.pytest_cache/
+.venv*/
 venv/
-
-# --- Build / Dist ---
-build/
-dist/
-
-# --- Config / Secrets ---
+env/
 .env
-*.json
-
-# --- System Files ---
-.DS_Store
-Thumbs.db
-
-# --- VS Code ---
-.vscode/
-*.code-workspace
-
-# --- Other Temporary / Large Files ---
-*.tar.gz
-*.whl
+*.log
 output/
-deps_conflicts.log
-*.bak
+data/
+.DS_Store
+.vscode/
+.idea/
+*.egg-info/
