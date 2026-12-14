@@ -44,10 +44,17 @@ def template(inc: Incident) -> str:
     intel = " One source IP is on the threat-intel feed." if inc.intel_hit else ""
     done = sum(a["status"] == "executed" for a in inc.actions)
     wait = sum(a["status"] == "awaiting_approval" for a in inc.actions)
+    plural = lambda n, w: f"{n} {w}{'' if n == 1 else 's'}"
+    response = f"{plural(done, 'containment step')} ran automatically"
+    if wait:
+        response += f"; {wait} {'needs' if wait == 1 else 'need'} analyst approval"
+    if inc.p_complete > 0.5:
+        outlook = "The chain looks complete, so expect damage to have occurred."
+    else:
+        outlook = f"If it continues, the next step is most likely {nxt.lower()}."
     return (f"Probable {TYPE_LABEL[inc.campaign_type]} on {inc.principal} ({inc.role}) from {ips}: "
             f"{inc.n_events} anomalous calls, led by {apis}. Observed chain: {chain}.{intel} "
-            f"If it continues, the next step is most likely {nxt.lower()}. "
-            f"{done} containment step(s) ran automatically, {wait} await approval.")
+            f"{outlook} {response}.")
 
 
 def _gemini(incidents: list[Incident]) -> None:

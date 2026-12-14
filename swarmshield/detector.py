@@ -83,5 +83,7 @@ class Detector:
         p = self._pvalues(self._raw(f))
         out = pd.DataFrame({k: 1 - p[k] for k in DETECTORS}, index=f.index)
         out["score"] = self._fused(p)
+        stat = -2 * sum(np.log(p[k]) for k in DETECTORS)
+        out["surprise"] = -np.log10(np.clip(chi2.sf(stat, df=2 * len(DETECTORS)), 1e-300, 1))  # -log10 p
         out["alert"] = out["score"] >= self.threshold
         return out

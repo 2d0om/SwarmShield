@@ -25,17 +25,6 @@ OBJECTIVE = {
 }
 
 
-def training_sequences(cfg: pipeline.Config, seeds=pipeline.TRAIN_SEEDS) -> tuple[list, list]:
-    seqs, labels = [], []
-    for s in seeds:
-        tel = telemetry.generate(seed=s, days=cfg.days, n_campaigns=10)
-        ev = pipeline.detect(tel, pipeline.Config(seed=s, days=cfg.days, target_fpr=cfg.target_fpr))
-        for inc in build_incidents(ev, ev, gap=cfg.gap):
-            seqs.append(inc.tactics)
-            labels.append(inc.truth["type"] if inc.truth["malicious"] else BENIGN)
-    return seqs, labels
-
-
 def _event_metrics(ev: pd.DataFrame, fpr: float) -> dict:
     ev = ev[~ev["in_baseline"]]
     y = ev["gt_label"].to_numpy()
@@ -77,16 +66,21 @@ def _campaign_metrics(ev: pd.DataFrame, campaigns: list[telemetry.Campaign], fpr
 def _incident_metrics(incidents, n_alerts: int) -> dict:
     y = np.array([i.truth["malicious"] for i in incidents])
     p = np.array([i.p_malicious for i in incidents])
+    p_chain = np.array([1 - i.posterior.get(BENIGN, 0.0) for i in incidents])
     pred = p >= 0.5
+    both = 0 < y.sum() < len(y)
     mal = [i for i in incidents if i.truth["malicious"]]
     type_ok = [max((c for c in i.posterior if c != BENIGN), key=i.posterior.get) == i.truth["type"] for i in mal]
     urgent = [i for i in incidents if i.priority in ("critical", "high")]
     return {
         "n_incidents": len(incidents),
         "alerts_per_incident": n_alerts / max(len(incidents), 1),
-        "triage_roc_auc": roc_auc_score(y, p) if 0 < y.sum() < len(y) else float("nan"),
+        "triage_roc_auc": roc_auc_score(y, p) if both else float("nan"),
         "triage_precision": precision_score(y, pred, zero_division=0),
         "triage_recall": recall_score(y, pred, zero_division=0),
+        "chain_only_roc_auc": roc_auc_score(y, p_chain) if both else float("nan"),
+        "chain_only_precision": precision_score(y, p_chain >= 0.5, zero_division=0),
+        "chain_only_recall": recall_score(y, p_chain >= 0.5, zero_division=0),
         "type_accuracy": float(np.mean(type_ok)) if type_ok else float("nan"),
         "urgent_precision": float(np.mean([i.truth["malicious"] for i in urgent])) if urgent else float("nan"),
     }
@@ -114,8 +108,9 @@ def _forecast_metrics(cases, model: AttackPathModel, pooled: AttackPathModel, un
 
 def evaluate(seeds: list[int], cfg: pipeline.Config | None = None) -> dict:
     cfg = cfg or pipeline.Config()
-    seqs, labels = training_sequences(cfg)
-    model = AttackPathModel().fit(seqs, labels)
+    train, labels = pipeline.training_incidents(cfg)
+    seqs = [i.tactics for i in train]
+    model = AttackPathModel(skip_decay=0.3).fit(seqs, labels).fit_triage(train, labels)
     mal_seqs = [s for s, l in zip(seqs, labels) if l != BENIGN]
     pooled = AttackPathModel().fit(mal_seqs, ["attack"] * len(mal_seqs))
     unigram = Counter(t for s in mal_seqs for t in s[1:]).most_common(1)[0][0]
@@ -176,10 +171,16 @@ def to_markdown(report: dict) -> str:
         "",
         "**Incident triage (attack-path agent)**",
         "",
-        "| Alerts per incident | Triage ROC-AUC | Triage precision | Triage recall | Campaign type accuracy | Precision of critical/high queue |",
-        "|---|---|---|---|---|---|",
-        f"| {f('incidents.alerts_per_incident', False)} | {f('incidents.triage_roc_auc')} | {f('incidents.triage_precision')} | "
-        f"{f('incidents.triage_recall')} | {f('incidents.type_accuracy')} | {f('incidents.urgent_precision')} |",
+        f"{f('incidents.alerts_per_incident', False)} alerts are grouped into each incident on average. "
+        f"Campaign type accuracy on malicious incidents: {f('incidents.type_accuracy')}. "
+        f"Precision of the critical/high queue: {f('incidents.urgent_precision')}.",
+        "",
+        "| Triage model | ROC-AUC | Precision | Recall |",
+        "|---|---|---|---|",
+        f"| Kill-chain posterior only | {f('incidents.chain_only_roc_auc')} | {f('incidents.chain_only_precision')} | "
+        f"{f('incidents.chain_only_recall')} |",
+        f"| **Two-stage (chain + incident evidence)** | {f('incidents.triage_roc_auc')} | {f('incidents.triage_precision')} | "
+        f"{f('incidents.triage_recall')} |",
         "",
         "**Next-tactic forecast**",
         "",
