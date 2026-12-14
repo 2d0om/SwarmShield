@@ -1,0 +1,20 @@
+[theme]
+base = "light"
+primaryColor = "#257de0"
+backgroundColor = "#f7f7f8"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#191919"
+borderColor = "#e4e4e7"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "small"
+baseFontSize = 14
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+dataframeHeaderBackgroundColor = "#fafafa"
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
