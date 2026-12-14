@@ -1,4 +1,4 @@
-"""Cloud API knowledge base: which ATT&CK tactic an API call can serve and how risky it is."""
+"""ATT&CK tactic and risk for each cloud API call."""
 
 TACTICS = [
     "initial_access",

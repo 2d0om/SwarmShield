@@ -1,7 +1,4 @@
-"""MCP server: lets an LLM client (a desktop assistant, an IDE, another agent) work the incident queue.
-
-    python -m swarmshield mcp
-"""
+"""MCP server for the incident queue. Run with: python -m swarmshield mcp"""
 
 from __future__ import annotations
 

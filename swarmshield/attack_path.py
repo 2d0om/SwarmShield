@@ -1,17 +1,8 @@
-"""Attack-path agent: correlates alerts into incidents and reasons about the kill chain.
+"""Groups alerts into incidents and models each attack's kill chain.
 
-Alerts from the same identity are chained into an incident while the gap
-between them stays under `gap`. The incident's ordered tactic sequence is
-scored under one first-order Markov chain per campaign type (plus a benign
-chain learned from false-positive incidents). That gives a posterior over
-campaign types and, by mixing the transition rows, a forecast of the next
-tactic the attacker is likely to use.
-
-Whether an incident is malicious at all is decided by a second stage: a
-logistic model over incident evidence (alert volume, peak significance,
-threat intel, IP spread, duration) plus the chain's benign-vs-attack
-log-likelihood ratio, cross-fitted so the classifier never sees an
-in-sample ratio.
+Each attack type has a Markov chain over ATT&CK tactics, plus one for benign
+incidents. The chains give the likely attack type and the next tactic. A
+logistic model on incident evidence then decides if the incident is malicious.
 """
 
 from __future__ import annotations
@@ -125,7 +116,7 @@ class AttackPathModel:
     def __init__(self, alpha: float = 0.3, temperature: float = 1.0, skip_decay: float = 0.0):
         self.alpha = alpha
         self.temperature = temperature
-        # alerts only show part of an attack, so a->c also counts as evidence when b went unseen
+        # alerts miss some stages, so a->c still counts when b was never seen
         self.skip_decay = skip_decay
         self.classes: list[str] = []
         self.prior: dict[str, float] = {}
@@ -151,7 +142,7 @@ class AttackPathModel:
         self.classes = sorted(set(labels))
         n = {c: labels.count(c) for c in self.classes}
         self.prior = {c: (n[c] + 1) / (len(labels) + len(self.classes)) for c in self.classes}
-        # skip-tolerant table for scoring partially observed chains, strict table for next-step forecasts
+        # skip-tolerant table for scoring, strict table for forecasting
         self.trans = self._table(sequences, labels, self.skip_decay)
         self.next_step = self._table(sequences, labels, 0.0) if self.skip_decay else self.trans
         return self
@@ -198,7 +189,7 @@ class AttackPathModel:
         return float(1 / (1 + np.exp(-(z @ np.array(t["coef"]) + t["intercept"]))))
 
     def forecast(self, seq: list[str], k: int = 3) -> tuple[list[tuple[str, float]], float]:
-        """Next-tactic distribution, mixing malicious chains by their posterior weight."""
+        """Next-tactic probabilities, weighted by how likely each attack type is."""
         post = self.posterior(seq)
         mal = {c: w for c, w in post.items() if c != BENIGN}
         z = sum(mal.values()) or 1.0

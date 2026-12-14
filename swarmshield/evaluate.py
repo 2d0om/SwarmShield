@@ -1,8 +1,4 @@
-"""Multi-seed evaluation on held-out environments.
-
-The attack-path model is trained on seeds 1000-1007; evaluation seeds start at
-100 so no environment, campaign or identity is shared between the two.
-"""
+"""Evaluation on held-out seeds. Training uses seeds 1000-1007 and evaluation starts at seed 100."""
 
 from __future__ import annotations
 
@@ -154,7 +150,7 @@ def to_markdown(report: dict) -> str:
     names = {"iforest": "Isolation Forest", "ueba": "Identity baseline (UEBA)", "rules": "Signature rules",
              "fused": "**Fused (Fisher)**"}
     lines = [
-        f"Held-out seeds {report['seeds'][0]}–{report['seeds'][-1]} ({len(report['seeds'])} environments, "
+        f"Held-out seeds {report['seeds'][0]}-{report['seeds'][-1]} ({len(report['seeds'])} environments, "
         f"{report['config']['days']} days, {report['config']['campaigns']} campaigns each). "
         f"Target false-positive rate {report['config']['target_fpr']:.1%}. Mean ± std across seeds, in %.",
         "",
@@ -186,7 +182,7 @@ def to_markdown(report: dict) -> str:
         "",
         "| Model | Top-1 | Top-3 |",
         "|---|---|---|",
-        f"| Most frequent tactic | {f('forecast.most_frequent_top1')} | – |",
+        f"| Most frequent tactic | {f('forecast.most_frequent_top1')} | n/a |",
         f"| Single Markov chain (all attacks pooled) | {f('forecast.pooled_markov_top1')} | {f('forecast.pooled_markov_top3')} |",
         f"| **Campaign-conditioned kill chain** | {f('forecast.kill_chain_top1')} | {f('forecast.kill_chain_top3')} |",
     ]

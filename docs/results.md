@@ -1,4 +1,4 @@
-Held-out seeds 100–104 (5 environments, 7 days, 8 campaigns each). Target false-positive rate 0.2%. Mean ± std across seeds, in %.
+Held-out seeds 100-104 (5 environments, 7 days, 8 campaigns each). Target false-positive rate 0.2%. Mean ± std across seeds, in %.
 
 **Detection (event level and campaign level)**
 
@@ -22,6 +22,6 @@ Held-out seeds 100–104 (5 environments, 7 days, 8 campaigns each). Target fals
 
 | Model | Top-1 | Top-3 |
 |---|---|---|
-| Most frequent tactic | 22.0 ± 5.0 | – |
+| Most frequent tactic | 22.0 ± 5.0 | n/a |
 | Single Markov chain (all attacks pooled) | 60.4 ± 5.4 | 81.2 ± 4.1 |
 | **Campaign-conditioned kill chain** | 64.7 ± 6.4 | 92.5 ± 5.0 |

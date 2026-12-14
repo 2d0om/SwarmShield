@@ -55,7 +55,7 @@ def training_incidents(cfg: Config, seeds: list[int] = TRAIN_SEEDS) -> tuple[lis
 
 
 def train_attack_path(seeds: list[int] = TRAIN_SEEDS, cfg: Config | None = None) -> AttackPathModel:
-    """Fit on simulated environments that never overlap with evaluation seeds (skip_decay picked on seeds 200-204)."""
+    """Train on seeds never used for evaluation. skip_decay was tuned on seeds 200-204."""
     incidents, labels = training_incidents(cfg or Config(), seeds)
     return AttackPathModel(skip_decay=0.3).fit([i.tactics for i in incidents], labels).fit_triage(incidents, labels)
 

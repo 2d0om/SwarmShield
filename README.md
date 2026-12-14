@@ -1,10 +1,9 @@
 # SwarmShield
 
-Multi-agent detection and response for cloud audit logs. SwarmShield watches CloudTrail-style
-activity, raises calibrated anomaly alerts, stitches them into incidents, reasons about where each
-attack sits in the MITRE ATT&CK kill chain, forecasts the attacker's next move and runs a
-guard-railed response playbook. Every number below comes from a reproducible benchmark on
-held-out simulated environments.
+Multi-agent detection and response for cloud audit logs. SwarmShield scores CloudTrail-style
+events for anomalies, groups alerts into incidents, maps each incident to MITRE ATT&CK tactics,
+predicts the attacker's next step and proposes a response. The results below come from a benchmark
+you can rerun.
 
 Started as an entry for GITEX Global 2025 (AI Startup Challenge, Track 2: AI-powered SIEM analyst).
 
@@ -25,8 +24,7 @@ flowchart LR
 
 **Telemetry.** `swarmshield/telemetry.py` generates a week of audit events for developers,
 analysts, admins and service accounts, each with their own API mix, IPs, user agents, regions and
-working hours. On top of normal activity it schedules benign look-alikes that a naive detector
-confuses with attacks (admin onboarding that attaches policies and creates keys, security audits,
+working hours. It also adds benign activity that looks like an attack (admin onboarding that attaches policies and creates keys, security audits,
 nightly 500-calls/hour backups, bulk exports, travel logins, region rollouts). It then injects
 multi-stage campaigns: ransomware, data exfiltration, privilege escalation with persistence,
 cryptojacking and credential stuffing. Each campaign has a random stealth level that slows it down,
@@ -68,10 +66,10 @@ reproducible offline.
 ## Results
 
 Reproduce with `python -m swarmshield eval`, which takes about 30 seconds. The attack-path model is
-trained on seeds 1000–1007. Its two hyperparameters were picked on dev seeds 200–204, and the
-numbers below are from test seeds 100–104, which share no identities, campaigns or IPs with either.
+trained on seeds 1000-1007. Its two hyperparameters were picked on dev seeds 200-204, and the
+numbers below are from test seeds 100-104, which share no identities, campaigns or IPs with either.
 
-Held-out seeds 100–104 (5 environments, 7 days, 8 campaigns each). Target false-positive rate 0.2%. Mean ± std across seeds, in %.
+Held-out seeds 100-104 (5 environments, 7 days, 8 campaigns each). Target false-positive rate 0.2%. Mean ± std across seeds, in %.
 
 **Detection (event level and campaign level)**
 
@@ -95,20 +93,19 @@ Held-out seeds 100–104 (5 environments, 7 days, 8 campaigns each). Target fals
 
 | Model | Top-1 | Top-3 |
 |---|---|---|
-| Most frequent tactic | 22.0 ± 5.0 | – |
+| Most frequent tactic | 22.0 ± 5.0 | n/a |
 | Single Markov chain (all attacks pooled) | 60.4 ± 5.4 | 81.2 ± 4.1 |
 | **Campaign-conditioned kill chain** | 64.7 ± 6.4 | 92.5 ± 5.0 |
 
-Takeaways:
+What this shows:
 
-* **Fusion helps.** No single detector catches every campaign before its objective. The Fisher
-  combination catches 100% of campaigns, 97.5% of them before encryption, exfiltration or
-  persistence, and cuts the median time to detect from 35 to 20 minutes compared with Isolation Forest alone.
-* **Incident context matters.** The kill-chain posterior alone already ranks incidents well, but
-  adding incident evidence lifts queue precision from about 80% to about 92%. Analysts see far
-  fewer false incidents for a small loss in recall.
-* **Conditioning on the campaign helps forecasting.** Conditioning on the inferred campaign type
-  beats a single pooled chain and is three times better than guessing the most common tactic.
+* No single detector catches every campaign before its objective. Combined, they catch all of them,
+  97.5% before encryption, exfiltration or persistence, and the median time to detect drops from
+  35 to 20 minutes compared with Isolation Forest alone.
+* Adding incident evidence to the kill-chain score raises queue precision from about 80% to 92%,
+  at a small cost in recall.
+* Forecasting with the attack type in mind beats a single pooled chain and is about three times
+  better than guessing the most common tactic.
 
 ![Evaluation tab](docs/evaluation.png)
 

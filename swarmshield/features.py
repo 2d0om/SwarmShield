@@ -1,4 +1,4 @@
-"""Causal per-event features. Each feature only looks at the past, so the detector can run as a stream."""
+"""Per-event features that only use past events, so the detector can run on a stream."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def _prior_count(df: pd.DataFrame, keys: list[str]) -> np.ndarray:
 
 
 def _novelty(df: pd.DataFrame, keys: list[str], half_life_hours: float = 12.0) -> np.ndarray:
-    """1.0 when the (principal, value) pair is brand new, decaying with how long ago it was first seen."""
+    """1 for a new (principal, value) pair, halving every 12 hours after it is first seen."""
     first = df.groupby(keys, sort=False)["ts"].transform("min")
     age_h = (df["ts"] - first).dt.total_seconds().to_numpy() / 3600
     return np.power(0.5, age_h / half_life_hours)
@@ -70,7 +70,7 @@ def _window_features(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def build(events: pd.DataFrame, threat_intel: set[str] | None = None) -> pd.DataFrame:
-    """Return a feature frame aligned with `events` (which must be sorted by time)."""
+    """Features aligned with `events`, which must be sorted by time."""
     df = events
     k = len(APIS)
     n_p = _prior_count(df, ["principal"])
@@ -84,7 +84,7 @@ def build(events: pd.DataFrame, threat_intel: set[str] | None = None) -> pd.Data
     f["region_novelty"] = _novelty(df, ["principal", "region"])
     f["hour_rarity"] = -np.log((df.assign(h=hour).groupby(["principal", "h"], sort=False).cumcount() + 1) / (n_p + 24))
 
-    # how many distinct principals have already been seen on this IP (shared corporate egress is normal)
+    # principals already seen on this IP (shared office IPs are normal)
     first_seen = ~df.duplicated(["src_ip", "principal"])
     f["ip_shared"] = np.log1p(first_seen.groupby(df["src_ip"]).cumsum() - first_seen)
 

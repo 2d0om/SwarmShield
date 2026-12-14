@@ -1,9 +1,4 @@
-"""Analyst agent: writes the incident narrative.
-
-With GEMINI_API_KEY set (and google-genai installed) the top incidents are
-summarised by Gemini from structured facts only. Otherwise, or on any API
-error, a deterministic template is used so runs stay reproducible offline.
-"""
+"""Incident summaries. Uses Gemini when GEMINI_API_KEY is set, otherwise a fixed template."""
 
 from __future__ import annotations
 

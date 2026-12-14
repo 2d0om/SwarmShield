@@ -1,4 +1,4 @@
-"""SwarmShield SOC console.  Run with:  streamlit run dashboard.py"""
+"""SOC dashboard. Run with: streamlit run dashboard.py"""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 
-# ---------- data ----------
+# Data
 
 def _mtime(p: Path) -> float:
     return p.stat().st_mtime if p.exists() else 0.0
@@ -95,7 +95,7 @@ def run_pipeline(cfg: pipeline.Config) -> None:
     st.cache_data.clear()
 
 
-# ---------- helpers ----------
+# Helpers
 
 def fmt_ts(ts: str | pd.Timestamp, with_date: bool = True) -> str:
     t = pd.Timestamp(ts)
@@ -135,7 +135,7 @@ def card(fig: go.Figure, title: str, caption: str = "") -> None:
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
 
-# ---------- sidebar ----------
+# Sidebar
 
 with st.sidebar:
     st.markdown("### :material/shield: SwarmShield")
@@ -153,8 +153,7 @@ with st.sidebar:
         run_pipeline(pipeline.Config(seed=int(seed), days=days, campaigns=campaigns, target_fpr=fpr, llm=llm))
         st.rerun()
     st.divider()
-    st.caption("All telemetry is simulated: identities, IPs and attacks are synthetic and labelled, "
-               "which is what makes the evaluation tab possible.")
+    st.caption("All data is simulated and labelled. The Evaluation tab scores the agents against those labels.")
 
 if not (RUN_DIR / "meta.json").exists():
     run_pipeline(pipeline.Config())
@@ -164,12 +163,12 @@ approvals = load_approvals()
 cfg = meta["config"]
 post = events[~events["in_baseline"]]
 
-# ---------- header ----------
+# Header
 
 st.markdown("## Security operations")
 st.markdown(
     f'<div class="ss-sub">Simulated AWS organisation · {meta["n_principals"]} identities · '
-    f'{fmt_ts(meta["window"][0])} – {fmt_ts(meta["window"][1])} UTC · seed {cfg["seed"]} · '
+    f'{fmt_ts(meta["window"][0])} to {fmt_ts(meta["window"][1])} UTC · seed {cfg["seed"]} · '
     f'first {meta["baseline_days"]} days used as behavioural baseline</div>',
     unsafe_allow_html=True,
 )
@@ -188,8 +187,8 @@ tiles = [
     tile("Events analysed", f"{meta['n_events']:,}", f"{len(post):,} after baseline"),
     tile("Alerts", f"{meta['n_alerts']:,}", f"{meta['n_alerts'] / max(len(post), 1):.2%} of live events"),
     tile("Incidents", f"{len(incidents)}", f"{by_pri.get('critical', 0)} critical · {by_pri.get('high', 0)} high"),
-    tile("Campaigns caught", f"{caught} / {len(camps)}" if camps else "–", "against simulation ground truth"),
-    tile("Median time to detect", f"{np.median(ttd):.0f} min" if ttd else "–", "from first attacker action"),
+    tile("Campaigns caught", f"{caught} / {len(camps)}" if camps else "-", "against simulation ground truth"),
+    tile("Median time to detect", f"{np.median(ttd):.0f} min" if ttd else "-", "from first attacker action"),
 ]
 for c, t in zip(cols, tiles):
     c.markdown(t, unsafe_allow_html=True)
@@ -197,7 +196,7 @@ st.write("")
 
 tab_inc, tab_act, tab_eval, tab_log = st.tabs(["Incidents", "Activity", "Evaluation", "Event log"])
 
-# ---------- incidents ----------
+# Incidents
 
 with tab_inc:
     if not incidents:
@@ -243,7 +242,7 @@ with tab_inc:
                 a, b = st.columns(2)
                 a.markdown(f"""<div class="ss-kv">
                     <div>Identity</div><div>{inc['principal']} <span style="color:{INK_2}">({inc['role']})</span></div>
-                    <div>Window</div><div>{fmt_ts(inc['start'])} – {fmt_ts(inc['end'], False)} · {fmt_dur(inc['start'], inc['end'])}</div>
+                    <div>Window</div><div>{fmt_ts(inc['start'])} to {fmt_ts(inc['end'], False)} · {fmt_dur(inc['start'], inc['end'])}</div>
                     <div>Source IPs</div><div>{', '.join(inc['src_ips'][:3])}</div></div>""", unsafe_allow_html=True)
                 b.markdown(f"""<div class="ss-kv">
                     <div>Risk</div><div>{inc['risk']:.0f} / 100</div>
@@ -318,9 +317,9 @@ with tab_inc:
                 with st.expander("Simulation ground truth"):
                     t = inc.get("truth", {})
                     st.markdown(f"Malicious: **{t.get('malicious')}** · type: **{t.get('type')}** · "
-                                f"campaigns: {', '.join(t.get('campaigns', [])) or '–'} · scenario: `{t.get('scenario')}`")
+                                f"campaigns: {', '.join(t.get('campaigns', [])) or '-'} · scenario: `{t.get('scenario')}`")
 
-# ---------- activity ----------
+# Activity
 
 with tab_act:
     hourly = events.set_index("ts").resample("1h").agg(events=("event_id", "size"), alerts=("alert", "sum"))
@@ -360,13 +359,13 @@ with tab_act:
         with col:
             card(style(fig, 320), title, "Top 10, after the baseline window.")
 
-# ---------- evaluation ----------
+# Evaluation
 
 with tab_eval:
     rep = load_eval(_mtime(EVAL_PATH))
     top = st.columns([4, 1])
     top[0].markdown("Held-out benchmark: the attack-path model is trained on simulated environments with seeds "
-                    "1000–1007 and scored on unseen seeds. Detector thresholds come from each environment's baseline window only.")
+                    "1000-1007 and scored on unseen seeds. Detector thresholds come from each environment's baseline window only.")
     n_seeds = top[1].number_input("Seeds", 2, 20, 5, label_visibility="collapsed")
     if top[1].button("Run evaluation", width="stretch"):
         with st.spinner(f"Evaluating on {n_seeds} held-out environments…"):
@@ -422,7 +421,7 @@ with tab_eval:
         with st.expander("Full results table"):
             st.markdown(evaluate.to_markdown(rep))
 
-# ---------- event log ----------
+# Event log
 
 with tab_log:
     f1, f2, f3, f4 = st.columns([2, 2, 1.2, 1])

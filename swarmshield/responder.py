@@ -1,7 +1,4 @@
-"""Responder agent: risk scoring, playbook selection and a guardrail on what may run unattended.
-
-Nothing here touches a real cloud account; executed actions are recorded as dry runs.
-"""
+"""Risk scoring, playbooks and the rules for what can run without approval. All actions are dry runs."""
 
 from __future__ import annotations
 

@@ -1,10 +1,8 @@
-"""Synthetic CloudTrail-style telemetry with labelled attack campaigns.
+"""Simulated CloudTrail-style events with labelled attacks.
 
-Benign activity is generated per principal from role profiles with diurnal
-rhythms. On top of that we schedule benign look-alikes (admin onboarding,
-audits, nightly backups, travel logins) and multi-stage attack campaigns
-following ATT&CK tactics. Every event carries ground-truth columns (gt_*)
-that only the evaluation code reads.
+Each identity follows a role profile and working hours. Benign look-alikes
+(admin onboarding, audits, backups, travel logins) and multi-stage attacks are
+added on top. The gt_* columns hold the ground truth; only the evaluation reads them.
 """
 
 from __future__ import annotations
@@ -256,7 +254,7 @@ def _work_time(rng, p: Principal, day: int) -> pd.Timestamp:
 
 
 def _lookalikes(rng, people: dict[str, Principal], days: int, travel_ips: list[str]) -> list[dict]:
-    """Benign activity that resembles attacks. This is what makes the detection problem hard."""
+    """Benign activity that looks like an attack."""
     rows: list[dict] = []
     humans = [p for p in people.values() if p.role != "service"]
     admins = [p for p in humans if p.role == "admin"]
@@ -388,6 +386,6 @@ def generate(seed: int = 0, days: int = 7, n_campaigns: int = 8, train_days: int
     events = events[events["ts"] < end].sort_values("ts", kind="stable").reset_index(drop=True)
     events.insert(0, "event_id", np.arange(len(events)))
 
-    # a partial, slightly noisy intel feed: half the attacker infrastructure plus two innocent travel IPs
+    # partial intel feed: about half the attacker IPs plus two harmless travel IPs
     intel = {ip for ip in attacker_pool if rng.random() < 0.5} | {str(ip) for ip in rng.choice(travel_ips, 2, replace=False)}
     return Telemetry(events, people, campaigns, intel, train_end)

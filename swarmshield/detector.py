@@ -1,12 +1,11 @@
-"""Detector agent: three complementary anomaly detectors fused with Fisher's method.
+"""Three anomaly detectors combined with Fisher's method.
 
-* iforest - Isolation Forest over all behavioural features
-* ueba    - per-identity novelty (new IP, user agent, region, API, hour)
-* rules   - signature knowledge: API risk priors, burst rules, threat intel
+iforest: Isolation Forest on behavioural features
+ueba: how new the IP, user agent, region, API and hour are for the identity
+rules: API risk, burst rules and threat intel
 
-Each raw score is turned into an empirical p-value against the baseline
-(training) window, so scores are comparable and the alert threshold maps to
-a target false-positive rate instead of a magic number.
+Scores become p-values against the baseline window, so the alert threshold is a
+target false-positive rate.
 """
 
 from __future__ import annotations
@@ -26,7 +25,7 @@ UEBA_FEATURES = ["api_rarity", "ip_novelty", "ua_novelty", "region_novelty", "ho
 
 
 def _ecdf_pvalue(train: np.ndarray, x: np.ndarray) -> np.ndarray:
-    """P(score >= x) under the training distribution, with +1 smoothing."""
+    """Share of baseline scores >= x, with +1 smoothing."""
     s = np.sort(train)
     above = len(s) - np.searchsorted(s, x, side="left")
     return (above + 1) / (len(s) + 1)
